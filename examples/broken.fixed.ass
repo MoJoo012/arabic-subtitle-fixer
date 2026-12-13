@@ -1,0 +1,17 @@
+[Script Info]
+Title: Arabic Subtitle Fixer
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Noto Kufi Arabic,64,&H00FFFFFF,&H0000FFFF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,1,4,1,2,60,60,340,-1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:02.50,Default,,0,0,0,,‏جربت Claude Code امبارح؟ النتيجة‏\N‏كانت مذهلة جدا‏
+Dialogue: 0,0:00:02.50,0:00:05.00,Default,,0,0,0,,‏ازاي تعمل ترجمة عربية صح، من غير‏\N‏ما الحروف تتفكك؟‏
+Dialogue: 0,0:00:05.00,0:00:06.22,Default,,0,0,0,,‏دي أهم حيلة هتغير شغلك كله في‏\N‏المونتاج والمحتوى العربي على‏
+Dialogue: 0,0:00:06.22,0:00:07.00,Default,,0,0,0,,‏يوتيوب وتيك توك وريلز بسرعة‏\N‏كبيرة جدا‏

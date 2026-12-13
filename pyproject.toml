@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "arabic-subtitle-fixer"
+version = "0.1.0"
+description = "Fix Arabic RTL subtitles for Shorts/Reels: punctuation, reading-speed splitting, SRT to 9:16 safe-zone ASS"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+keywords = ["arabic", "subtitles", "rtl", "srt", "ass", "shorts", "captions"]
+
+[project.scripts]
+arabic-subtitle-fixer = "arabic_subtitle_fixer.cli:main"
+
+[tool.setuptools]
+packages = ["arabic_subtitle_fixer"]
