@@ -1,6 +1,7 @@
 """Core rules: RTL anchoring, Arabic punctuation, CPS splitting, SRT->ASS 9:16."""
 from __future__ import annotations
 
+import html
 import re
 from dataclasses import dataclass
 
@@ -118,10 +119,14 @@ def _ts_srt(sec: float) -> str:
 
 
 def _parse_ts(ts: str) -> float:
+    """Parse SRT (HH:MM:SS,mmm) and WebVTT ([HH:]MM:SS.mmm) timestamps."""
     ts = ts.strip().replace(".", ",")
-    h, m, rest = ts.split(":")
+    parts = ts.split(":")
+    if len(parts) == 2:  # WebVTT allows omitting the hours field
+        parts = ["0", *parts]
+    h, m, rest = parts
     s, ms = rest.split(",")
-    return int(h) * 3600 + int(m) * 60 + int(s) + int(ms) / 1000
+    return int(h) * 3600 + int(m) * 60 + int(s) + int(ms.ljust(3, "0")[:3]) / 1000
 
 
 def parse_srt(content: str) -> list[Cue]:
@@ -135,6 +140,41 @@ def parse_srt(content: str) -> list[Cue]:
         text = " ".join(l for l in lines if "-->" not in l and not l.strip().isdigit())
         cues.append(Cue(_parse_ts(a), _parse_ts(b.split()[0]), text.strip()))
     return cues
+
+
+_VTT_TAG = re.compile(r"<[^>]+>")
+
+
+def parse_vtt(content: str) -> list[Cue]:
+    """Parse WebVTT (e.g. YouTube auto-caption exports) into cues.
+
+    Handles the WEBVTT header, NOTE/STYLE/REGION blocks, optional cue
+    identifiers, cue settings after the end time, and inline tags such
+    as <c>...</c> and word-timing tags <00:00:01.000>.
+    """
+    cues = []
+    body = content.lstrip("\ufeff").replace("\r\n", "\n")
+    for block in re.split(r"\n\s*\n", body.strip()):
+        lines = [l for l in block.splitlines() if l.strip()]
+        if not lines or lines[0].startswith(("WEBVTT", "NOTE", "STYLE", "REGION")):
+            continue
+        timing = next((l for l in lines if "-->" in l), None)
+        if not timing:
+            continue
+        a, b = timing.split("-->")
+        text_lines = lines[lines.index(timing) + 1:]
+        text = " ".join(text_lines)
+        text = html.unescape(_VTT_TAG.sub("", text)).strip()
+        if text:
+            cues.append(Cue(_parse_ts(a), _parse_ts(b.split()[0]), text))
+    return cues
+
+
+def parse_subtitles(content: str, *, filename: str = "") -> list[Cue]:
+    """Parse SRT or WebVTT content, detected by extension or header."""
+    if filename.lower().endswith(".vtt") or content.lstrip("\ufeff \t\r\n").startswith("WEBVTT"):
+        return parse_vtt(content)
+    return parse_srt(content)
 
 
 def to_srt(cues: list[Cue]) -> str:

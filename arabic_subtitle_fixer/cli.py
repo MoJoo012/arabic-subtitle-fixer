@@ -1,15 +1,15 @@
-"""CLI: arabic-subtitle-fixer input.srt [-o out] [--ass] [--egyptian]"""
+"""CLI: arabic-subtitle-fixer input.srt|input.vtt [-o out] [--ass] [--egyptian]"""
 import argparse
 import sys
 from pathlib import Path
 
-from .core import fix_cues, parse_srt, to_ass, to_srt
+from .core import fix_cues, parse_subtitles, to_ass, to_srt
 
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="arabic-subtitle-fixer",
-        description="Fix Arabic RTL subtitles for Shorts/Reels (SRT -> SRT/ASS 9:16).")
-    p.add_argument("input", help="input .srt file (UTF-8)")
+        description="Fix Arabic RTL subtitles for Shorts/Reels (SRT/VTT -> SRT/ASS 9:16).")
+    p.add_argument("input", help="input .srt or .vtt file (UTF-8)")
     p.add_argument("-o", "--output", help="output file (default: input.fixed.srt/.ass)")
     p.add_argument("--ass", action="store_true",
                    help="export ASS with 9:16 safe-zone positioning")
@@ -20,7 +20,7 @@ def main(argv=None) -> int:
     args = p.parse_args(argv)
 
     src = Path(args.input)
-    cues = parse_srt(src.read_text(encoding="utf-8-sig"))
+    cues = parse_subtitles(src.read_text(encoding="utf-8-sig"), filename=src.name)
     if not cues:
         print("No cues found.", file=sys.stderr)
         return 1
