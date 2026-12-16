@@ -37,3 +37,23 @@ def test_srt_roundtrip_and_ass_safe_zone():
     ass = to_ass(cues)
     assert "PlayResX: 1080" in ass and "PlayResY: 1920" in ass
     assert ",340,-1" in ass  # safe-zone margin + RTL encoding
+
+
+def test_vtt_input_youtube_style():
+    from arabic_subtitle_fixer import parse_subtitles, parse_vtt
+    vtt = (
+        "WEBVTT\nKind: captions\nLanguage: ar\n\n"
+        "NOTE\nExported from YouTube\n\n"
+        "cue-1\n00:00.000 --> 00:02.500 align:start position:0%\n"
+        "جربت <c>Claude Code</c> امبارح?\n\n"
+        "00:01:02.500 --> 00:01:05.000\nازاي الحال, يا صديقي؟\n"
+    )
+    cues = parse_vtt(vtt)
+    assert len(cues) == 2
+    assert cues[0].start == 0.0 and cues[0].end == 2.5
+    assert "<c>" not in cues[0].text and "Claude Code" in cues[0].text
+    assert cues[1].start == 62.5  # HH:MM:SS.mmm form
+    # Same fixes apply, and detection works by header and by extension
+    fixed = fix_cues(parse_subtitles(vtt))
+    assert "؟" in fixed[0].text
+    assert parse_subtitles(vtt, filename="captions.vtt") == cues
