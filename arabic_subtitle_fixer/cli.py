@@ -1,5 +1,6 @@
-"""CLI: arabic-subtitle-fixer input.srt|input.vtt [-o out] [--ass] [--egyptian]"""
+"""CLI: arabic-subtitle-fixer input.srt|input.vtt [-o out] [--ass] [--egyptian] [--cps N]"""
 import argparse
+import math
 import sys
 from pathlib import Path
 
@@ -15,9 +16,11 @@ def main(argv=None) -> int:
                    help="export ASS with 9:16 safe-zone positioning")
     p.add_argument("--egyptian", action="store_true",
                    help="normalize common Egyptian dialect spellings")
-    p.add_argument("--max-cps", type=float, default=17.0,
-                   help="max reading speed, chars/sec (default 17)")
+    p.add_argument("--max-cps", "--cps", type=float, default=17.0, metavar="N",
+                   help="reading-speed split threshold, chars/sec (default 17)")
     args = p.parse_args(argv)
+    if not math.isfinite(args.max_cps) or args.max_cps <= 0:
+        p.error("--cps/--max-cps must be a positive finite number")
 
     src = Path(args.input)
     cues = parse_subtitles(src.read_text(encoding="utf-8-sig"), filename=src.name)
