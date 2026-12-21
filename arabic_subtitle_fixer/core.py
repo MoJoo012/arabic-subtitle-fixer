@@ -77,12 +77,14 @@ def wrap_lines(text: str, max_chars: int = 32) -> list[str]:
 def split_cue(cue: Cue, *, max_cps: float = 17.0, max_chars: int = 64) -> list[Cue]:
     """Split a fast/long cue into readable pieces, time shared by length."""
     plain = cue.text.replace(RLM, "")
-    if cue.cps <= max_cps and len(plain) <= max_chars:
+    # Budget characters for the original time window, keeping whole words.
+    limit = min(max_chars, max_cps * cue.duration)
+    if len(plain) <= limit:
         return [cue]
     words = plain.split()
     chunks, cur = [], ""
     for w in words:
-        if cur and len(cur) + 1 + len(w) > max_chars:
+        if cur and len(cur) + 1 + len(w) > limit:
             chunks.append(cur)
             cur = w
         else:

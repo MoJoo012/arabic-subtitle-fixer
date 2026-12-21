@@ -20,7 +20,9 @@ and exports a Shorts-ready `.ass` positioned inside the 9:16 safe zone.
 - ؟ **Arabic punctuation** — `? , ;` next to Arabic become `؟ ، ؛`
 - ي **Persian look-alikes** — `ی ک` become `ي ك`, tatweel removed
 - ⏱️ **Reading-speed splitting** — cues faster than 17 chars/sec are split
-  into readable pieces, time shared proportionally
+  into readable pieces, time shared proportionally. Set the threshold with
+  `--cps` (alias for `--max-cps`). A lower value makes smaller chunks without
+  extending the original cue or changing the video's timing.
 - 📱 **9:16 safe-zone ASS** — `SRT → ASS` at 1080×1920, captions lifted
   above the Shorts/Reels UI, RTL encoding (`-1`) for libass/ffmpeg
 - 🇪🇬 **Egyptian dialect mode** (optional) — normalizes common ASR spellings
@@ -35,6 +37,7 @@ python -m arabic_subtitle_fixer.cli examples/broken.srt          # -> broken.fix
 python -m arabic_subtitle_fixer.cli examples/broken.vtt          # WebVTT (YouTube captions) -> broken.fixed.srt
 python -m arabic_subtitle_fixer.cli examples/broken.srt --ass    # -> broken.fixed.ass (9:16)
 python -m arabic_subtitle_fixer.cli in.srt --egyptian -o out.srt
+python -m arabic_subtitle_fixer.cli in.srt --cps 12 -o shorter.srt
 ```
 
 Burn the ASS into a Short with ffmpeg:

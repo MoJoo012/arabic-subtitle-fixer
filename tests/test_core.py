@@ -30,6 +30,37 @@ def test_fast_cue_splits():
     assert out[0].start == 0.0 and out[-1].end == 2.0
 
 
+def test_reading_speed_can_split_a_short_cue():
+    cue = Cue(1.0, 2.0, "مرحبا بالعالم")
+    assert len(fix_cues([cue])) == 1
+    parts = fix_cues([cue], max_cps=10)
+    assert [part.text.strip(RLM) for part in parts] == ["مرحبا", "بالعالم"]
+    assert parts[0].start == cue.start
+    assert parts[0].end == parts[1].start
+    assert parts[1].end == cue.end
+
+
+def test_cli_cps_alias(tmp_path):
+    from arabic_subtitle_fixer.cli import main
+
+    src = tmp_path / "input.srt"
+    src.write_text("1\n00:00:01,000 --> 00:00:02,000\nمرحبا بالعالم\n", encoding="utf-8")
+    for flag in ("--cps", "--max-cps"):
+        dst = tmp_path / (flag + ".srt")
+        assert main([str(src), flag, "10.5", "-o", str(dst)]) == 0
+        assert len(parse_srt(dst.read_text(encoding="utf-8"))) == 2
+
+
+def test_cli_rejects_invalid_cps():
+    import pytest
+    from arabic_subtitle_fixer.cli import main
+
+    for value in ("0", "-1", "nan", "inf"):
+        with pytest.raises(SystemExit) as exc:
+            main(["input.srt", "--cps", value])
+        assert exc.value.code == 2
+
+
 def test_srt_roundtrip_and_ass_safe_zone():
     srt = "1\n00:00:00,000 --> 00:00:02,000\nازاي الحال؟\n"
     cues = fix_cues(parse_srt(srt))
